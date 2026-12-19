@@ -4,7 +4,11 @@ What changed in each version, newest first.
 
 ## Unreleased
 
-First version in this repository.
+Nothing yet.
+
+## 2026.12.19
+
+First version published on GitHub.
 
 - Collections are checked automatically for identical files and the same picture with different tags.
 - When the selected photo is already in a collection, the matching file's preview flashes and turns green, with a button to go to it.
