@@ -25,6 +25,10 @@ To try a version on this PC first, run `scripts\publish.ps1`. It does the same a
 
 ## The build tools
 
-`scripts\get-tools.ps1` downloads fixed versions of ExifTool and FFmpeg and checks their SHA-256. The builder of FFmpeg deletes daily builds after about two weeks, so a copy of both archives is kept in this repository's own release named `build-tools-1`, where the script looks second.
+`scripts\get-tools.ps1` downloads fixed versions of ExifTool and FFmpeg and checks their SHA-256. They are updated on purpose rather than automatically, so that a build never changes by itself and a release holds exactly what was tested.
 
-When updating a tool: put the new archives in a new release (`build-tools-2`), change the script, and run all tests. Mark that release as a pre-release, so that it is not offered as the latest version of the app.
+Every few months, or before a bigger release:
+
+1. For FFmpeg, find the last build of a month on the [builder's releases page](https://github.com/BtbN/FFmpeg-Builds/releases), and the file ending in `win64-lgpl-shared-9.1.zip`. Month-end builds are kept for about two years, other days only about two weeks. For ExifTool, use the version on [exiftool.org](https://exiftool.org).
+2. Change the version, archive name, SHA-256 and address in the script, and the version in `THIRD-PARTY-NOTICES.md`.
+3. Run `scripts\publish.ps1` on a PC that can show HEIC photos. Commit only if all tests pass.

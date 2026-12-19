@@ -1,7 +1,8 @@
 # Downloads ExifTool and FFmpeg into \tools. Needed once before the first build, and after a version below changes.
-# Each archive must have exactly the SHA-256 given here, whichever address it came from.
+# Each archive must have exactly the SHA-256 given here.
 #
-# To update a tool: change its Version, Urls, Archive and Sha256, run this script and then all tests.
+# To update a tool: change its Version, Archive, Sha256 and Url, run this script and then all tests.
+# For FFmpeg, take the last build of a month: its builder removes the other daily builds after about two weeks.
 param([switch]$Force)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -11,15 +12,13 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
 $tools = Join-Path $root 'tools'
 $downloads = Join-Path $root 'artifacts\downloads'
-# Copies of both archives, attached to a release of this repository. FFmpeg's builder removes daily builds after about two weeks.
-$mirror = 'https://github.com/CREASE-gum-EAR/FamilyPhotoConsolidator/releases/download/build-tools-1'
 
 $wanted = @(
     @{
-        Name = 'ffmpeg'; Version = 'n9.1-34-g0cad0744d7 (LGPL, shared)'
-        Archive = 'ffmpeg-n9.1-34-g0cad0744d7-win64-lgpl-shared-9.1.zip'
-        Sha256 = '508e7eeb8d723aab0d25f4a21d5c3a72f003acdd14540dcef8a90b4b7b9fa3de'
-        Url = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-10-15-30/ffmpeg-n9.1-34-g0cad0744d7-win64-lgpl-shared-9.1.zip'
+        Name = 'ffmpeg'; Version = 'n9.1-7-gb19b76de55 (LGPL, shared)'
+        Archive = 'ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip'
+        Sha256 = '6a8af335105d39a89a4314b03d913e5e2d37a54301ba3c88e9d4a02b04fdced7'
+        Url = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip'
     },
     @{
         Name = 'exiftool'; Version = '13.68'
@@ -35,15 +34,15 @@ function Get-Archive($tool) {
     $file = Join-Path $downloads $tool.Archive
     if (Test-Archive $file $tool.Sha256) { return $file }
     New-Item -ItemType Directory -Force $downloads | Out-Null
-    foreach ($url in $tool.Url, "$mirror/$($tool.Archive)") {
-        Write-Host "Downloading $url"
-        try { Invoke-WebRequest $url -OutFile "$file.part" -UseBasicParsing -UserAgent 'build-script' }
-        catch { Write-Host "  not available: $($_.Exception.Message)"; continue }
-        if (Test-Archive "$file.part" $tool.Sha256) { Move-Item "$file.part" $file -Force; return $file }
-        Write-Host '  refused: this is not the expected file (its SHA-256 differs)'
+    Write-Host "Downloading $($tool.Url)"
+    try { Invoke-WebRequest $tool.Url -OutFile "$file.part" -UseBasicParsing -UserAgent 'build-script' }
+    catch { throw "$($tool.Name) could not be downloaded: $($_.Exception.Message)" }
+    if (-not (Test-Archive "$file.part" $tool.Sha256)) {
         Remove-Item "$file.part"
+        throw "$($tool.Name) was refused: the download is not the expected file (its SHA-256 differs)."
     }
-    throw "$($tool.Name) could not be downloaded from any address."
+    Move-Item "$file.part" $file -Force
+    $file
 }
 
 foreach ($tool in $wanted) {

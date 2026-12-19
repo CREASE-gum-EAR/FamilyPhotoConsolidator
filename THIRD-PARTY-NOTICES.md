@@ -7,7 +7,7 @@ Family Photo Consolidator is licensed under the GNU GPL v3 (see `LICENSE`). It c
 | Program | License | Source |
 |---|---|---|
 | ExifTool 13.68, by Phil Harvey | Same terms as Perl (Artistic License or GPL); see `tools\exiftool\exiftool_files` | <https://exiftool.org> |
-| FFmpeg n9.1-34-g0cad0744d7, shared LGPL build by BtbN | LGPL v3; see `tools\ffmpeg\LICENSE.txt` | <https://github.com/FFmpeg/FFmpeg/commit/0cad0744d7>, built with <https://github.com/BtbN/FFmpeg-Builds> |
+| FFmpeg n9.1-7-gb19b76de55, shared LGPL build by BtbN | LGPL v3; see `tools\ffmpeg\LICENSE.txt` | <https://github.com/FFmpeg/FFmpeg/commit/b19b76de55>, built with <https://github.com/BtbN/FFmpeg-Builds> |
 
 Neither is modified. FFmpeg's files can be replaced by another compatible build in `tools\ffmpeg`.
 

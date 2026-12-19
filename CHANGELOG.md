@@ -11,6 +11,7 @@ First version in this repository.
 - The collection duplicate check lets you choose how deep to look and how to sort the results.
 - The date taken can be set from a file's Modified or Created time.
 - The code is reorganized, and the version is now the release date.
+- FFmpeg is the build of 2026-11-30, which stays available to download.
 
 ## 2026.12.11
 
