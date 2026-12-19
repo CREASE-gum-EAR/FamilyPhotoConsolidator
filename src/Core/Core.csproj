@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>PhotoConsolidator.Core</RootNamespace>
+    <AssemblyName>PhotoConsolidator.Core</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MetadataExtractor" Version="2.8.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="NodaTime" Version="3.3.7" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Downloaded programs, and our own data files that sit beside them in the app. -->
+    <None Include="..\..\tools\**" Exclude="..\..\tools\**\.sha256" Link="tools\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\assets\**" Link="tools\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckTools" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('..\..\tools\exiftool\exiftool.exe') Or !Exists('..\..\tools\ffmpeg\ffmpeg.exe')" Text="ExifTool and FFmpeg are missing. Run scripts\get-tools.ps1 once, then build again." />
+  </Target>
+</Project>

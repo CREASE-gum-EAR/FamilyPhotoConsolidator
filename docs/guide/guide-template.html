@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Photo Consolidator: step-by-step guide</title>
+<style>
+:root { --ink:#1d2327; --muted:#5b6670; --line:#dde3e8; --accent:#0f6e56; --accent-bg:#e1f5ee; --mark:#e8590c; --warn-bg:#fff4e5; --warn:#8a4b08; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:16px/1.6 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:#f6f8f9; }
+.layout { display:grid; grid-template-columns:260px minmax(0,1fr); max-width:1320px; margin:0 auto; }
+nav { position:sticky; top:0; align-self:start; height:100vh; overflow:auto; padding:28px 20px; border-right:1px solid var(--line); background:#fff; }
+nav .brand { display:flex; gap:10px; align-items:center; font-weight:600; margin-bottom:18px; line-height:1.3; }
+nav ol { list-style:none; padding:0; margin:0; counter-reset:s; }
+nav li { counter-increment:s; }
+nav a { display:block; padding:4px 8px; border-radius:6px; color:var(--ink); text-decoration:none; font-size:14px; }
+nav a::before { content:counter(s) ". "; color:var(--muted); }
+nav a:hover { background:var(--accent-bg); }
+main { padding:32px 48px 80px; min-width:0; }
+header.top { background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px 32px; margin-bottom:32px; }
+h1 { font-size:30px; margin:0 0 6px; }
+h2 { font-size:23px; margin:56px 0 8px; padding-top:8px; border-top:1px solid var(--line); }
+h3 { font-size:18px; margin:28px 0 6px; }
+.lead { color:var(--muted); margin:0; }
+p, li { max-width:78ch; }
+.version { display:inline-block; margin-top:10px; font-size:13px; color:var(--accent); background:var(--accent-bg); padding:2px 10px; border-radius:999px; }
+.promise { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:20px 0 0; padding:0; list-style:none; }
+.promise li { background:#f6f8f9; border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:14.5px; }
+.promise b { display:block; }
+.n { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--mark); color:#fff; font-size:12.5px; font-weight:700; margin-right:4px; vertical-align:1px; }
+ol.steps { padding-left:0; list-style:none; }
+ol.steps > li { margin:6px 0; padding-left:30px; text-indent:-30px; }
+.note { background:var(--warn-bg); color:var(--warn); border-radius:8px; padding:10px 14px; margin:14px 0; max-width:78ch; font-size:15px; }
+.tip { background:var(--accent-bg); color:#085041; border-radius:8px; padding:10px 14px; margin:14px 0; max-width:78ch; font-size:15px; }
+kbd, .ui { font:600 14px "Segoe UI", sans-serif; background:#fff; border:1px solid #c9d1d8; border-bottom-width:2px; border-radius:5px; padding:0 6px; white-space:nowrap; }
+table { border-collapse:collapse; margin:12px 0; font-size:15px; background:#fff; }
+th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+th { background:#eef2f4; }
+figure.shot { margin:18px 0 26px; }
+.frame { position:relative; border:1px solid #c9d1d8; border-radius:8px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.06); cursor:zoom-in; }
+.frame img { display:block; width:100%; height:auto; border-radius:7px; }
+.box { position:absolute; border:2.5px solid var(--mark); border-radius:6px; pointer-events:none; }
+.box b { position:absolute; top:-11px; left:-11px; width:22px; height:22px; border-radius:50%; background:var(--mark); color:#fff; font:700 12.5px/22px "Segoe UI", sans-serif; text-align:center; }
+figcaption { color:var(--muted); font-size:14px; margin-top:6px; }
+dialog { padding:0; border:none; background:transparent; max-width:98vw; max-height:96vh; overflow:auto; }
+dialog::backdrop { background:rgba(10,15,20,.75); }
+dialog .frame { cursor:zoom-out; width:min(1600px,96vw); max-width:none !important; }
+@media (max-width:900px) { .layout { grid-template-columns:1fr; } nav { position:static; height:auto; border-right:none; border-bottom:1px solid var(--line); } main { padding:20px; } }
+@media print { nav { display:none; } .layout { display:block; } main { padding:0; } figure, .frame { break-inside:avoid; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 72 72" aria-hidden="true"><rect x="2" y="2" width="68" height="68" rx="16" fill="#0F6E56"/><rect x="10" y="10" width="24" height="18" rx="3" fill="#9FE1CB" transform="rotate(-10 22 19)"/><rect x="38" y="9" width="24" height="18" rx="3" fill="#5DCAA5" transform="rotate(8 50 18)"/><rect x="16" y="44" width="40" height="18" rx="3" fill="#E1F5EE"/><g fill="none" stroke="#E1F5EE" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 30L32 40"/><path d="M26.6 38L32 40L31.2 34.2"/><path d="M48 30L40 40"/><path d="M45.4 38L40 40L40.8 34.2"/></g></svg>Family Photo Consolidator</div>
+  <ol>
+    <li><a href="#window">The main window</a></li>
+    <li><a href="#collection">Mark your collection</a></li>
+    <li><a href="#select">Select files</a></li>
+    <li><a href="#dryrun">Preview, then confirm</a></li>
+    <li><a href="#copy">Copy and Move</a></li>
+    <li><a href="#undo">Undo</a></li>
+        <li><a href="#duplicates">Find duplicates</a></li>
+    <li><a href="#alerts">Check a collection for duplicates</a></li>
+    <li><a href="#newfolder">New folder</a></li>
+    <li><a href="#sort">Sort into folders</a></li>
+    <li><a href="#rename">Rename</a></li>
+    <li><a href="#date">Set date taken</a></li>
+    <li><a href="#tags">Edit tags</a></li>
+    <li><a href="#delete">Delete</a></li>
+    <li><a href="#map">The map</a></li>
+    <li><a href="#advanced">Advanced menu</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#status">What the Status column means</a></li>
+  </ol>
+</nav>
+<main>
+<header class="top">
+  <h1>Family Photo Consolidator</h1>
+  <p class="lead">A step-by-step guide to bringing photos and videos from old drives, folders and backups into one organized collection, without duplicates.</p>
+  <span class="version">Version 2026.12.11 First Release</span>
+  <ul class="promise">
+    <li><b>Nothing happens by surprise</b>Every change is shown first as a preview. It only happens after you confirm it.</li>
+    <li><b>Nothing is lost</b>Deleted files go to the Recycle Bin, and every operation can be undone.</li>
+    <li><b>Your folders, your way</b>The app never decides where photos belong. You choose every folder.</li>
+    <li><b>Your collection is guarded</b>Adding to a collection is easy. Changing what's already there needs a second warning.</li>
+  </ul>
+  <p class="tip" style="margin-bottom:0">Click any screenshot to see it full size. The numbered orange boxes match the numbered steps beside them. The photos in the screenshots are generated test pictures.</p>
+</header>
+
+<h2 id="window">The main window</h2>
+<p>The window has two panes side by side. You pick files in one pane, and the other pane is where they go. Either side can be the source.</p>
+<!--shot:overview|The main window with an old backup on the left and the collection on the right.-->
+<ol class="steps">
+  <li><span class="n">1</span> <b>Toolbar.</b> Every operation starts here. Everyday ones are on the bar; rarely used ones are in <span class="ui">Advanced ▾</span>.</li>
+  <li><span class="n">2</span> <b>Status bar.</b> Shows what is running, with Pause and Cancel, and on the right how many collections and files the app knows about. Click it to see your collections.</li>
+  <li><span class="n">3</span> <b>Left pane</b> and <span class="n">4</span> <b>right pane.</b> Each has a folder tree, an address bar, Back, Forward and Up, a filter, and sortable columns. <span class="ui">Columns ▾</span> shows or hides columns such as Taken, GPS, Camera and Megapixels.</li>
+  <li><span class="n">5</span> <b>Preview area.</b> Shows the photo you clicked, with its details. When a file is already in a collection, the other pane's preview shows the matching file, so you can compare them. That preview flashes green and stays green while it shows the match, and its <b>Go to this file in this pane</b> button opens the matching file's folder there, with the file selected.</li>
+  <li><span class="n">6</span> <span class="ui">⇄ Swap</span> exchanges the folders in the two panes.</li>
+</ol>
+<p>The panes, buttons and preview areas never move or resize by themselves. Messages and choices appear in a separate floating window, which you can move and resize. It remembers where you put it.</p>
+
+<h2 id="collection">Mark your collection</h2>
+<p>A <b>collection</b> is a folder you are building up as the one organized home for your photos, together with all its subfolders. You can have more than one. Marking a folder protects what is already in it, and lets the panes show which of your other files are already in it.</p>
+<!--shot:mark-menu|The Mark folder menu of the right pane.-->
+<ol class="steps">
+  <li>Open the folder in either pane.</li>
+  <li><span class="n">1</span> Click <span class="ui">Mark folder ▾</span> above that pane.</li>
+  <li><span class="n">2</span> Choose <b>Collection</b>.</li>
+</ol>
+<!--shot:marked|After marking: the folder shows ★ Collection, and the other pane shows which files are already in it.-->
+<p><span class="n">1</span> The button now reads <span class="ui">★ Collection</span>. <span class="n">2</span> Files in the other pane that are already in the collection say so in the <b>Status</b> column. <span class="n">3</span> The right end of the status bar shows how many collections and files are listed. (The picture shows an older version, where it counted duplicates.)</p>
+<h3>Protected folders</h3>
+<p>Choose <b>Protected</b> in the same menu for folders that must never change, such as your original backups. You can still copy files out of a Protected folder, but nothing in it can be moved, renamed, deleted or edited. If a folder is both, Protected wins.</p>
+
+<h2 id="select">Select files</h2>
+<p>Click a file to select it. Hold <kbd>Ctrl</kbd> to add files one at a time, or <kbd>Shift</kbd> to select a range. <span class="ui">Select ▾</span> has quicker ways to select.</p>
+<!--shot:select-menu|The Select menu.-->
+<ol class="steps">
+  <li><span class="n">1</span> Click <span class="ui">Select ▾</span>.</li>
+  <li><span class="n">2</span> <b>Everything shown</b> selects all files that match the filter. Other choices: <b>All files not in a collection</b>, <b>All files already in a collection</b>, <b>Photos only</b>, <b>Videos only</b> and <b>Nothing</b>.</li>
+</ol>
+<!--shot:selected|With files selected, the panes are labelled SOURCE and TARGET.-->
+<p>As soon as something is selected, <span class="n">1</span> that pane is labelled <b>SOURCE</b> and <span class="n">2</span> the other <b>TARGET</b>. <span class="n">3</span> The buttons show the direction, such as <span class="ui">Copy →</span> or <span class="ui">← Copy</span>. The last pane you clicked in is always the source.</p>
+
+<h2 id="dryrun">Preview, then confirm</h2>
+<p>Every operation works the same way, including a single file and Undo:</p>
+<ol class="steps">
+  <li><b>Select</b> files and choose an operation.</li>
+  <li><b>Preview.</b> The app works out exactly what will happen, without changing anything. The status bar turns yellow and says <i>PREVIEW: nothing has changed yet</i>.</li>
+  <li><b>Check</b> the result in the panes and in the floating window, and answer any questions.</li>
+  <li><b>Confirm</b> with the button that names the action, such as <span class="ui">Copy 8 files</span>, or <b>Cancel</b>. Cancel changes nothing.</li>
+</ol>
+<!--shot:copy-preview|A Copy being previewed. Nothing has changed yet.-->
+<ol class="steps">
+  <li><span class="n">1</span> The source pane says what will happen to each file.</li>
+  <li><span class="n">2</span> The target pane shows the new files in grey, where they will appear.</li>
+  <li><span class="n">3</span> Questions you need to answer, such as what to do with duplicates.</li>
+  <li><span class="n">4</span> The confirm button stays greyed out until every question is answered.</li>
+</ol>
+<p>Things you'll see in a preview:</p>
+<table>
+  <tr><th>In the pane</th><th>Meaning</th></tr>
+  <tr><td>Grey, italic name</td><td>A file or folder that will be created</td></tr>
+  <tr><td>New name, old name <s>struck through</s></td><td>A rename</td></tr>
+  <tr><td><s>Struck through</s> with a bin icon</td><td>A file that will be deleted</td></tr>
+  <tr><td>New value with "was …"</td><td>A changed date, tag or location</td></tr>
+  <tr><td>⚠ with a reason</td><td>A duplicate, name conflict or problem that needs your choice</td></tr>
+  <tr><td>"Left behind" or "Skipped"</td><td>A file that will not be touched, with the reason</td></tr>
+</table>
+<p>In the floating window, <b>List</b> filters the list to files that need a decision, and <b>Panes show</b> chooses between all files and only the affected ones. Untick a file in the list to leave it out; the preview updates.</p>
+<div class="tip">If something changes on disk between the preview and your confirmation, that file is skipped and reported. The app only ever does what you saw.</div>
+
+<h2 id="copy">Copy and Move</h2>
+<p><span class="ui">Copy →</span> and <span class="ui">Move →</span> put the selected files and folders into the folder open in the other pane, keeping their subfolders. Every copy is checked byte for byte before it gets its final name, and a move removes the original only after its copy has been checked.</p>
+<ol class="steps">
+  <li>Open the destination folder in one pane (for example a new folder in your collection).</li>
+  <li>Select the files in the other pane.</li>
+  <li>Click <span class="ui">Copy →</span> or <span class="ui">Move →</span>.</li>
+</ol>
+<h3>When some photos are already there</h3>
+<p>If some photos are already in the target folder or its subfolders, the preview asks about them. The rest of the collection is not searched: to check against all of it, open the collection's top folder as the target. Each kind of match gets its own question, because you may want different answers.</p>
+<!--shot:copy-summary|The floating window of a Copy preview, with two questions.-->
+<ol class="steps">
+  <li><span class="n">1</span> <b>Exact duplicates</b>: identical files already there.</li>
+  <li><span class="n">2</span> <b>Compressed or equal copies</b>: the same photo, for example a smaller copy, or one with different tags.</li>
+  <li>For each, choose <b>Copy them anyway</b>, <b>Leave them behind</b>, or <b>Custom: decide one by one</b>. Nothing is chosen for you.</li>
+  <li><span class="n">3</span> Until every question is answered, a red note says so and <span class="n">4</span> the confirm button is greyed out.</li>
+</ol>
+<!--shot:copy-custom|Custom: each photo beside the copy that is already in the collection.-->
+<ol class="steps">
+  <li><span class="n">1</span> Each row shows the incoming photo beside the existing copy, with its size, resolution, date and folder.</li>
+  <li><span class="n">2</span> Choose what to do with each one. For a better copy you can also replace the existing one, or add its missing tags to it.</li>
+  <li><span class="n">3</span> <span class="ui">Compare</span> opens both photos side by side. You can zoom, flicker between them, or tick <b>Highlight differences</b>.</li>
+  <li><span class="n">4</span> Select several rows and decide for all of them at once.</li>
+</ol>
+<!--shot:copy-done|After the copy: the new files are in the collection, and the backup files now say "In collection".-->
+<p><span class="n">1</span> The status bar reports how many files were done. If anything was skipped or failed, a results list explains why, and you can save it as a CSV file. Files that a Move left behind are selected afterwards, ready for you to review.</p>
+<div class="tip">To bring in only what is missing, for example from an old backup, choose <b>Leave them behind</b> for every question. Doing the same with the same backup a second time copies nothing, even if you have since moved or renamed photos under that folder.</div>
+<div class="note">If a file with the same name but different content is already there, both are kept: the new one gets a number added to its name. Overwriting happens only if you choose it, and then the old file goes to the Recycle Bin.</div>
+
+<h2 id="undo">Undo</h2>
+<p><span class="ui">Undo…</span> reverses the most recent operation; click it again for the one before. Undo is previewed like any other operation, and shows anything that can no longer be restored.</p>
+<!--shot:undo-preview|Undoing a copy into the collection needs the second warning.-->
+<p><span class="n">1</span> Because undoing this copy would remove files that are now in a collection, the <b>second warning</b> appears. Tick <i>I understand. Allow this for this operation only</i> to go ahead. <span class="n">2</span> Then confirm.</p>
+<div class="tip">The second warning appears whenever an operation would move, rename, delete, overwrite or edit something already in a collection. Copying or moving new files in never needs it. It covers only that one operation.</div>
+
+<h2 id="duplicates">Find duplicates</h2>
+<p><span class="ui">Duplicates…</span> checks any folder on demand. It only reports; it changes nothing.</p>
+<!--shot:dups-ask|Choose where to look.-->
+<ol class="steps">
+  <li>Select files or folders and click <span class="n">1</span> <span class="ui">Duplicates…</span>.</li>
+  <li><span class="n">2</span> <b>Find within</b> looks for copies of the same photo inside the selection.</li>
+  <li><span class="n">3</span> <b>Compare with other side</b> finds out which photos are missing from the folder or collection in the other pane. Use this for a Google Takeout export too.</li>
+</ol>
+<!--shot:dups-result|The comparison sorts the photos into groups.-->
+<p><span class="n">1</span> Each group shows a count: <b>Only here</b> (missing from the other side), <b>Better there</b> or <b>Better here</b>, and <b>Already there</b>. <span class="n">2</span> <span class="ui">Show and select</span> selects that group in the pane, ready for Copy or Move.</p>
+<h3>How photos are compared</h3>
+<table>
+  <tr><th>Label</th><th>Meaning</th></tr>
+  <tr><td>Exact duplicate</td><td>The files are identical, byte for byte.</td></tr>
+  <tr><td>Same photo, different tags</td><td>The picture is identical; only details such as the title or keywords differ.</td></tr>
+  <tr><td>Compressed copy</td><td>The same shot, made smaller or saved at a lower quality, for example by Google Photos.</td></tr>
+  <tr><td>Possible match</td><td>Probably the same shot, but not certain. You decide.</td></tr>
+</table>
+<p>A file name, size or date alone never makes two files duplicates. Photos from a burst look alike but are kept apart.</p>
+
+<h2 id="alerts">Check a collection for duplicates</h2>
+<p>Each time the app lists your collections, at startup and after changes, it checks them for identical files and the same picture with other tags. Files it already knows aren't opened again, so this takes seconds. When it finds any, the right end of the status bar says how many groups, for example "2 collections, 128,927 files, ⚠ 37 groups of duplicates". Click it, then <span class="ui">Duplicates</span> beside a collection, to review them as below.</p>
+<p>To also find resized and recompressed copies, open any folder of the collection in a pane, click in that pane, and choose <b>Advanced ▾ › Check this collection for duplicates…</b>. A start window asks two things, and remembers your answers:</p>
+<ul>
+  <li><b>How deep to look.</b> <span class="ui">Identical files</span> is the quickest: it compares sizes, then the start and end of each file, and reads a whole file only when it is almost certainly a copy. <span class="ui">Also the same picture with different tags</span> adds copies whose tags were changed; it reads only the photos whose picture data has the same length. <span class="ui">Also visual matches</span> adds resized and recompressed copies, but fingerprints every photo, so the first time can take hours on a large collection.</li>
+  <li><b>How to sort the results:</b> by size, folder path, file name or date taken.</li>
+</ul>
+<p>Click <span class="ui">Start checking</span>. The status bar names each step as it goes, and Cancel stops it. Later checks only read new and changed files.</p>
+<p>When it finishes, the duplicates it found open for review:</p>
+<!--shot:alert-review|Reviewing duplicates found in a collection.-->
+<ol class="steps">
+  <li><span class="n">1</span> <span class="n">2</span> Tick <b>Delete</b> on the copies you don't want. <span class="ui">Mark all but the suggested best</span> does this for every group, and explains its choice.</li>
+  <li><span class="n">3</span> <span class="ui">Ignore</span> if you keep both copies on purpose. <span class="n">4</span> <span class="ui">Ignore all between these folders</span> does this for every photo the two folders share.</li>
+  <li><span class="ui">Show in panes</span> opens the two folders, one in each pane, with the files selected.</li>
+  <li><span class="n">5</span> <span class="ui">Delete … marked</span> starts a normal Delete preview, with the second warning. You're warned if every copy of a photo is marked.</li>
+</ol>
+<p>Ignored duplicates stay ignored, even after you move or rename them, unless another copy turns up. <b>Advanced ▾ › Ignored duplicates…</b> lists them, so you can stop ignoring any.</p>
+
+<h2 id="newfolder">New folder</h2>
+<!--shot:newfolder-form|Name the new folder.-->
+<ol class="steps">
+  <li>Click in the pane where the folder should go, then <span class="n">1</span> <span class="ui">New folder…</span>.</li>
+  <li><span class="n">2</span> Type the name and click <span class="n">3</span> <span class="ui">Preview</span>.</li>
+</ol>
+<!--shot:newfolder-preview|The new folder in grey, waiting for confirmation.-->
+<p><span class="n">1</span> The status bar shows you are in a preview. <span class="n">2</span> Click <span class="ui">Create</span>.</p>
+
+<h2 id="sort">Sort into folders</h2>
+<p><span class="ui">Sort…</span> puts photos into folders based on their details, such as year and month, camera or place.</p>
+<!--shot:sort-form|Sort by year, then by month, copying into the collection.-->
+<ol class="steps">
+  <li>Select the photos and click <span class="ui">Sort…</span>.</li>
+  <li><span class="n">1</span> Choose up to three levels. Choices include year, month, day, time of day, camera, lens, photo or video, file format, orientation, resolution, video length, folder name, drive, rating, keyword, country, state and town.</li>
+  <li><span class="n">2</span> Choose where the folders go: <b>in place</b>, or moved or copied into the folder in the other pane.</li>
+  <li><span class="n">3</span> Click <span class="ui">Preview</span>. Save settings you use often as a preset at the top.</li>
+</ol>
+<!--shot:sort-preview|The new year folder in grey, and where each photo will go.-->
+<p><span class="n">1</span> New folders appear in grey with the number of files they will hold. <span class="n">2</span> Each photo shows where it will go. Duplicates are asked about as with Copy.</p>
+<div class="note">Photos without the chosen detail go into a clearly named folder such as <b>No date</b> or <b>No location</b>. Nothing is guessed. A photo dated only "1975 (approx.)" goes into <b>1975\Unknown month</b>.</div>
+
+<h2 id="rename">Rename</h2>
+<!--shot:rename-form|A pattern that names photos by date.-->
+<ol class="steps">
+  <li>Select the files and click <span class="ui">Rename…</span>.</li>
+  <li><span class="n">1</span> Type the new name using any of <code>{name} {date} {time} {camera} {city} {country} {folder} {n}</code> with your own text in between.</li>
+  <li><span class="n">2</span> Formats are optional: <code>{date:yyyy-MM-dd}</code> gives 2020-08-22, and <code>{n:00}</code> gives 01, 02, 03. The file type is always kept.</li>
+  <li>Optionally replace text, or change letters to upper or lower case.</li>
+  <li><span class="n">3</span> Click <span class="ui">Preview</span>.</li>
+</ol>
+<!--shot:rename-preview|New names, with the old names struck through.-->
+<p><span class="n">1</span> Each new name appears with the old one struck through. Two files that would get the same name are caught here. <span class="n">2</span> Confirm.</p>
+
+<h2 id="date">Set date taken</h2>
+<p><span class="ui">Date</span> fixes or fills in when photos were taken. Choose what to do in the first list:</p>
+<table>
+  <tr><th>Choice</th><th>Use it when</th></tr>
+  <tr><td>Set date and time</td><td>All selected photos should get one date and time.</td></tr>
+  <tr><td>Set the date, keep each file's time</td><td>Only the day is wrong.</td></tr>
+  <tr><td>Only the month and year are known / Only the year is known</td><td>Old scans. The date is marked as approximate and shown as e.g. "1975 (approx.)".</td></tr>
+  <tr><td>Shift: the camera's clock was wrong</td><td>A whole set is off by the same amount. Enter the right time for one photo and the shift is worked out for all.</td></tr>
+  <tr><td>Sequence: keep scans in order</td><td>Each photo gets a time a fixed step after the one before.</td></tr>
+  <tr><td>Use the file's Modified or Created time</td><td>The file's own time in Windows is the best clue, for example for scans or exported files. You choose which of the two times; each file gets its own, as clock time in the chosen time zone. Unless you tick "Also change files that already have a date taken", only files without a date of their own change.</td></tr>
+<tr><td>Take it from the file or folder name</td><td>The date is only in names such as <code>20200822_141030.jpg</code>.</td></tr>
+  <tr><td>Correct the time zone, clock time stays</td><td>The photos say the wrong time zone, but the clock time is right.</td></tr>
+  <tr><td>Convert to another time zone, clock time changes</td><td>You want the times shown in another zone.</td></tr>
+  <tr><td>Videos only: the camera stored local time</td><td>Videos are hours off from photos of the same event.</td></tr>
+</table>
+<h3>Example: dates from the file names</h3>
+<!--shot:date-fromname|Reading the date from phone file names.-->
+<ol class="steps">
+  <li><span class="n">1</span> Choose <b>Take it from the file or folder name</b>.</li>
+  <li><span class="n">2</span> Names written alike are grouped. For each group, choose how to read them; each choice shows an example result. Groups you leave unconfirmed are not touched. <b>Another pattern…</b> lets you type one such as <code>{YY}{MM}{DD}_{hh}{mm}{ss}*</code>.</li>
+  <li>Check the time zone, and whether files that already have a date should change too.</li>
+  <li><span class="n">3</span> Choose whether each file's Modified and Created dates in Windows stay as they are or change to the new date. You must pick one.</li>
+  <li><span class="n">4</span> Click <span class="ui">Preview</span>.</li>
+</ol>
+<!--shot:date-preview|The new dates, ready to be written.-->
+<p><span class="n">1</span> The pane shows what changes. <span class="n">2</span> The summary says how many values are filled in and how many replace an existing one. <span class="n">3</span> Confirm.</p>
+
+<h2 id="tags">Edit tags</h2>
+<!--shot:tags-form|A title and two keywords for five photos.-->
+<ol class="steps">
+  <li>Select the photos and click <span class="ui">Tags</span>. Only the fields you change are written; everything else stays as it is. Fields where the photos differ say so.</li>
+  <li><span class="n">1</span> Fill in title, caption, artist, copyright, camera or rating, or tick <b>Remove</b> to clear a field.</li>
+  <li><span class="n">2</span> Add keywords, separated by <code>;</code> or <code>,</code>. Existing keywords are kept. The list beside it suggests keywords you already use.</li>
+  <li><span class="n">3</span> Choose whether photos that already have a value keep it (the default) or get the new one. You can also remove the GPS location, for example before sharing.</li>
+  <li><b>Advanced: all tags</b> shows every tag that can be edited.</li>
+  <li><span class="n">4</span> Click <span class="ui">Preview</span>.</li>
+</ol>
+<!--shot:tags-preview|Which tags each photo will get.-->
+<p><span class="n">1</span> The pane lists the changed fields. <span class="n">2</span> If a changed value is in a hidden column, <span class="ui">Show them</span> adds it to the pane. <span class="n">3</span> Confirm.</p>
+<div class="note">The picture itself is never changed; only the information stored with it. For older video types that can't hold tags, the preview offers to move the video into a newer file type (see <a href="#advanced">Upgrade container</a>), or to keep the tags in a small <code>.xmp</code> file beside it.</div>
+
+<h2 id="delete">Delete</h2>
+<!--shot:delete-preview|Deleting one photo: it goes to the Recycle Bin.-->
+<p>Select the files and click <span class="ui">Delete</span>. <span class="n">1</span> The pane strikes them through. <span class="n">2</span> The summary says where they go. <span class="n">3</span> Confirm.</p>
+<p>Deleted files always go to the <b>Recycle Bin</b>, so Undo can bring them back. Drives without one, such as most network drives and memory cards, get a folder named <code>_Deleted by Photo Consolidator</code> at their top level instead. To free that space for good, use <b>Advanced ▾ › Empty holding folder…</b>.</p>
+
+<h2 id="map">The map</h2>
+<p>Select photos, then <span class="ui">Map ▾</span> › <b>Show on map</b>, <b>Find GPS outliers</b> or <b>Set location</b>. The map opens over the other pane; your photos stay visible beside it.</p>
+<!--shot:map-show|The July 4th photos on the map.-->
+<ol class="steps">
+  <li><span class="n">1</span> Switch between <b>Show</b>, <b>Find outliers</b> and <b>Set location</b> without closing the map.</li>
+  <li>Click a pin to select its photos; hold <kbd>Ctrl</kbd> to add more. Double-click a pin to zoom in. Hold <kbd>Shift</kbd> and drag to select a box.</li>
+  <li><span class="n">2</span> To pick out one event, tick <b>Circle</b>, set the size, click the map, then choose <b>Inside</b> or <b>Outside</b>. <b>Find a town</b> moves the map to a town by name.</li>
+  <li><span class="n">4</span> The pane marks photos with no location or an impossible one. <b>Select those without a location</b> selects them.</li>
+  <li><b>Streets</b> or <b>Aerial</b> (aerial photos cover the United States only). <b>Filter ▾</b> limits the map by date or camera.</li>
+  <li><span class="n">3</span> <span class="ui">✕ Close map</span> returns the pane to exactly where it was.</li>
+</ol>
+<!--shot:map-route|"Connect in time order" draws the route between the photos.-->
+<h3>Find outliers</h3>
+<!--shot:map-outliers|One photo has a location that can't be right.-->
+<p><span class="n">1</span> Locations that look wrong are listed with the reason: coordinates of 0,0, too far from the photos taken just before and after, or far from the rest. Some may be right; nothing is fixed automatically. <span class="n">2</span> <span class="ui">Set their location…</span> moves on to fixing them.</p>
+<h3>Set location</h3>
+<!--shot:map-set|Ways to give photos a location.-->
+<ol class="steps">
+  <li>Click the map to place the selected photos, drag photos from the pane onto the map, or drag a pin.</li>
+  <li><span class="n">1</span> Or type coordinates and click <b>Use for selected</b>.</li>
+  <li><span class="n">2</span> <span class="ui">Copy from photo</span> uses another photo's location. <b>Map center</b> uses the middle of the map. <b>Remove location</b> clears it.</li>
+  <li><span class="n">3</span> <span class="ui">Suggest by time</span> suggests locations from photos taken within the given number of minutes, for example phone photos for camera photos. Each suggestion says which photo it came from.</li>
+  <li><span class="n">4</span> <span class="ui">Preview…</span> shows the changes on the map and in the pane, then confirm as usual.</li>
+</ol>
+<div class="tip">The map needs an internet connection. Without one, typing coordinates and copying locations between photos still work.</div>
+
+<h2 id="advanced">Advanced menu</h2>
+<p>Rarely used operations are in <span class="n">1</span> <span class="ui">Advanced ▾</span>. <span class="n">2</span> Each item has a one-line description under its name. They follow the same preview, confirm and undo steps as everything else.</p>
+<!--shot:advanced-menu|The Advanced menu.-->
+<table>
+  <tr><th>Item</th><th>What it does</th></tr>
+  <tr><td>Compare the two photos shown…</td><td>Opens the two photos in the preview areas side by side, with zoom, flicker and Highlight differences.</td></tr>
+  <tr><td>Check this collection for duplicates…</td><td>Looks for copies of the same photo anywhere in the collection open in the active pane, then lists them for review. Changes nothing.</td></tr>
+  <tr><td>Ignored duplicates…</td><td>Lists duplicates you chose to ignore, so you can stop ignoring them.</td></tr>
+  <tr><td>Empty holding folder…</td><td>Permanently removes files deleted on drives without a Recycle Bin. This cannot be undone.</td></tr>
+  <tr><td>Videos waiting for review…</td><td>Returns to upgraded videos whose originals you haven't yet decided to keep or delete.</td></tr>
+  <tr><td>Flatten…</td><td>Brings files from nested subfolders into one folder, in place or into the other pane.</td></tr>
+  <tr><td>Upgrade container…</td><td>Moves older videos (AVI, MTS, MPG, DVD folders and <code>.iso</code> images) into an MP4 or MOV file that can hold dates, places and tags, without re-encoding. Every frame and the sound are checked. You then play both and choose to keep or delete the original. A DVD becomes one MP4 per film; if it has several, you tick the ones you want.</td></tr>
+  <tr><td>Import Takeout details…</td><td>Copies dates, locations, descriptions and favorites from Google Takeout <code>.json</code> files into the matching photos you already have. Open the Takeout photos in one pane and the collection in the other. It asks each time how to store Google favorites.</td></tr>
+</table>
+
+<h2 id="settings">Settings</h2>
+<!--shot:settings|Settings, with the version at the bottom.-->
+<ul>
+  <li><b>Text size</b> for the whole app.</li>
+  <li><b>How alike two pictures must be</b>: Strict, Normal or Loose. Strict misses more matches; Loose finds more but asks you more often.</li>
+  <li><b>Default time zone</b> used by Set date taken.</li>
+  <li><b>Saved state</b>: where your settings, folder marks, undo history and catalog are kept. Clearing saved map pictures is always safe.</li>
+  <li><b>Export… / Import…</b> saves your folder marks, ignored duplicates, undo history, presets and settings to a file, or restores them.</li>
+  <li><span class="n">1</span> <b>About</b> shows the version.</li>
+</ul>
+
+<h2 id="status">What the Status column means</h2>
+<table>
+  <tr><th>Shown</th><th>Meaning</th></tr>
+  <tr><td>✓ In collection</td><td>This photo is already in a collection: an identical file, or the same picture with other tags. Click it: the other preview area turns green and shows the matching file, with a button to go to it. Smaller or recompressed copies are not shown here; Copy, Move and Find duplicates find those.</td></tr>
+  <tr><td>○ No location</td><td>Shown while the map is open: the photo has no GPS location.</td></tr>
+  <tr><td>⚠ Coordinates …</td><td>Shown while the map is open: the location can't be right, such as 0,0. The GPS column says "Not valid".</td></tr>
+</table>
+<p>In the <b>Taken</b> column, a date with <b>?</b> is uncertain, for example because it came from the file's modified time. Sort puts such photos in <b>No date</b> unless you tick <i>Also use uncertain dates</i>.</p>
+<p>OneDrive files that are only in the cloud are never downloaded without asking. Duplicate checks list them as "online only, not checked".</p>
+<p style="color:var(--muted);margin-top:40px">Family Photo Consolidator · Version 2026.12.11 First Release · Map data © OpenStreetMap contributors · Town names from GeoNames</p>
+</main>
+</div>
+<dialog id="zoom"></dialog>
+<script>
+const dlg = document.getElementById('zoom');
+document.querySelectorAll('main .frame').forEach(f => f.addEventListener('click', () => {
+  dlg.replaceChildren(f.cloneNode(true));
+  dlg.firstChild.addEventListener('click', () => dlg.close());
+  dlg.showModal();
+}));
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+</script>
+</body>
+</html>

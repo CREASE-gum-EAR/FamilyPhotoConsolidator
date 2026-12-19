@@ -1,0 +1,20 @@
+# Formatting rules that editors follow by themselves.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_size = 4
+csharp_style_namespace_declarations = file_scoped
+# Folders only group the files. Each project keeps one namespace.
+dotnet_style_namespace_match_folder = false
+
+[*.{xaml,csproj,props,targets,slnx,json,yml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false

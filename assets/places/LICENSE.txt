@@ -1,0 +1,3 @@
+Place names are from GeoNames (https://www.geonames.org), cities500 extract downloaded 2026-12-11,
+licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Reduced to name, state, country, position and population; neighborhoods and abandoned places left out.

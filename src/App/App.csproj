@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>PhotoConsolidator.App</RootNamespace>
+    <AssemblyName>FamilyPhotoConsolidator</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\Core\Core.csproj" /></ItemGroup>
+  <!-- These go beside the app when it is published. The guide is made by scripts\build-guide.ps1. -->
+  <ItemGroup>
+    <None Include="..\..\artifacts\guide\Family Photo Consolidator Guide.html" Link="Family Photo Consolidator Guide.html" CopyToPublishDirectory="PreserveNewest" Condition="Exists('..\..\artifacts\guide\Family Photo Consolidator Guide.html')" />
+    <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+# Store text with the same line endings for everyone, and never alter binary files.
+* text=auto
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+*.gz binary
+*.heic binary

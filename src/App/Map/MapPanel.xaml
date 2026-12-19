@@ -1,0 +1,117 @@
+<UserControl x:Class="PhotoConsolidator.App.MapPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PhotoConsolidator.App">
+  <UserControl.Resources>
+    <Style x:Key="Small" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="7,3"/><Setter Property="Margin" Value="1"/></Style>
+    <Style x:Key="Tab" TargetType="RadioButton">
+      <Setter Property="Margin" Value="1"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="B" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="7,3"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource AccentSoft}"/><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+  <Border x:Name="Frame" BorderThickness="2" BorderBrush="{StaticResource Line}" Background="{StaticResource Surface}">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="190"/></Grid.RowDefinitions>
+
+      <DockPanel LastChildFill="False" Margin="3,3,3,0">
+        <RadioButton x:Name="ShowTab" GroupName="mode" Style="{StaticResource Tab}" Content="Show" Checked="Mode_Checked" ToolTip="See where the photos were taken. Changes nothing."/>
+        <RadioButton x:Name="OutlierTab" GroupName="mode" Style="{StaticResource Tab}" Content="Find outliers" Checked="Mode_Checked" ToolTip="Flag locations that look wrong. Changes nothing."/>
+        <RadioButton x:Name="SetTab" GroupName="mode" Style="{StaticResource Tab}" Content="Set location" Checked="Mode_Checked" ToolTip="Set, move, copy or remove locations"/>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Small}" Content="✕ Close map" Click="Close_Click" ToolTip="Go back to the folder this map covers (Esc)"/>
+        <Button DockPanel.Dock="Right" x:Name="FilterButton" Style="{StaticResource Small}" Content="Filter ▾" Click="Filter_Click" ToolTip="Show only photos from some dates or one camera"/>
+        <RadioButton DockPanel.Dock="Right" x:Name="AerialTab" GroupName="base" Style="{StaticResource Tab}" Content="Aerial" Checked="Base_Checked" ToolTip="Aerial photos from USGS. Detailed in the United States only."/>
+        <RadioButton DockPanel.Dock="Right" x:Name="StreetTab" GroupName="base" Style="{StaticResource Tab}" Content="Streets" IsChecked="True" Checked="Base_Checked"/>
+      </DockPanel>
+
+      <DockPanel Grid.Row="1" Margin="3,1,3,3">
+        <Button DockPanel.Dock="Right" x:Name="OutsideButton" Style="{StaticResource Small}" Width="92" Content="Outside" Click="Outside_Click" ToolTip="Select the photos outside the circle in the other pane"/>
+        <Button DockPanel.Dock="Right" x:Name="InsideButton" Style="{StaticResource Small}" Width="92" Content="Inside" Click="Inside_Click" ToolTip="Select the photos inside the circle in the other pane"/>
+        <TextBlock DockPanel.Dock="Right" x:Name="UnitText" VerticalAlignment="Center" Margin="3,0,6,0" Width="18"/>
+        <ComboBox DockPanel.Dock="Right" x:Name="RadiusBox" IsEditable="True" Width="66" Margin="2" VerticalAlignment="Center" AutomationProperties.Name="Radius" ToolTip="Radius of the circle" TextBoxBase.TextChanged="Radius_Changed"/>
+        <CheckBox DockPanel.Dock="Right" x:Name="CircleBox" Content="Circle" VerticalAlignment="Center" Margin="8,0,4,0" Checked="Circle_Click" Unchecked="Circle_Click" ToolTip="Click the map to put the circle there. Drag its edge to change the radius."/>
+        <Grid Margin="1">
+          <TextBox x:Name="SearchBox" TextChanged="Search_Changed" PreviewKeyDown="Search_KeyDown" AutomationProperties.Name="Find a town"/>
+          <TextBlock x:Name="SearchHint" Text="Find a town" Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource Quiet}" IsHitTestVisible="False"/>
+          <Popup x:Name="SearchPopup" PlacementTarget="{Binding ElementName=SearchBox}" StaysOpen="False" AllowsTransparency="True">
+            <ListBox x:Name="SearchList" MinWidth="280" MaxHeight="320" DisplayMemberPath="Full" MouseLeftButtonUp="Search_Click" KeyDown="SearchList_KeyDown" AutomationProperties.Name="Towns found"/>
+          </Popup>
+        </Grid>
+      </DockPanel>
+
+      <Grid Grid.Row="2">
+        <local:MapSurface x:Name="Surface"/>
+        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6">
+          <Button Style="{StaticResource Small}" Content="+" FontSize="16" Width="32" Click="ZoomIn_Click" ToolTip="Zoom in" AutomationProperties.Name="Zoom in"/>
+          <Button Style="{StaticResource Small}" Content="−" FontSize="16" Width="32" Click="ZoomOut_Click" ToolTip="Zoom out" AutomationProperties.Name="Zoom out"/>
+          <Button Style="{StaticResource Small}" Content="Fit" Width="32" Padding="2,3" Click="Fit_Click" ToolTip="Show all photos"/>
+        </StackPanel>
+        <Border x:Name="Notice" Background="{StaticResource WarnSoft}" CornerRadius="4" Padding="8,4" Margin="6,6,46,6" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Hidden" IsHitTestVisible="False"><TextBlock x:Name="NoticeText" TextWrapping="Wrap"/></Border>
+        <Border Background="#D0FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="6,2">
+          <TextBlock FontSize="11"><Hyperlink x:Name="Credit" Click="Credit_Click"><Run x:Name="CreditText"/></Hyperlink><Run Text="  ·  Towns: GeoNames"/></TextBlock>
+        </Border>
+      </Grid>
+
+      <Grid Grid.Row="3" Margin="8,6">
+        <DockPanel x:Name="ShowPart" Visibility="Hidden">
+          <TextBlock x:Name="ShowText" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,6"/>
+          <WrapPanel DockPanel.Dock="Top">
+            <Button x:Name="WithoutButton" Style="{StaticResource Small}" Content="Select those without a location" Click="Without_Click"/>
+            <Button Style="{StaticResource Small}" Content="Select all on the map" Click="All_Click"/>
+            <CheckBox x:Name="RouteBox" Content="Connect in time order" VerticalAlignment="Center" Margin="10,0" Checked="Route_Click" Unchecked="Route_Click"/>
+          </WrapPanel>
+          <TextBlock Foreground="{StaticResource Quiet}" TextWrapping="Wrap" Margin="0,8,0,0" Text="Click a pin to select its photos; hold Ctrl to add more. Double-click a pin to zoom in. Hold Shift and drag to select a box. To pick out one event, turn on Circle, click the map, then choose Inside or Outside."/>
+        </DockPanel>
+
+        <DockPanel x:Name="OutlierPart" Visibility="Hidden">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <Button DockPanel.Dock="Right" x:Name="FixButton" Style="{StaticResource Small}" Content="Set their location…" Click="Fix_Click"/>
+            <Button DockPanel.Dock="Right" x:Name="FlaggedButton" Style="{StaticResource Small}" Content="Select all flagged" Click="Flagged_Click"/>
+            <TextBlock x:Name="OutlierText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+          <ListView x:Name="OutlierList" SelectionChanged="Outlier_Selected" AutomationProperties.Name="Suspicious locations">
+            <ListView.View><GridView><GridViewColumn Header="File" Width="150" DisplayMemberBinding="{Binding File.Name}"/><GridViewColumn Header="Place" Width="170" DisplayMemberBinding="{Binding Place}"/><GridViewColumn Header="Why it looks wrong" Width="330" DisplayMemberBinding="{Binding Reason}"/></GridView></ListView.View>
+          </ListView>
+        </DockPanel>
+
+        <Grid x:Name="SetPart" Visibility="Hidden">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+          <DockPanel>
+            <TextBlock x:Name="SetText" Margin="0,0,8,0" VerticalAlignment="Center" FontWeight="SemiBold" Width="92"/>
+            <Button DockPanel.Dock="Right" x:Name="RemoveButton" Style="{StaticResource Small}" Content="Remove location" Click="Remove_Click"/>
+            <Button DockPanel.Dock="Right" x:Name="UseButton" Style="{StaticResource Small}" Content="Use for selected" Click="Use_Click" ToolTip="Give the selected photos these coordinates"/>
+            <Grid>
+              <TextBox x:Name="PointBox" TextChanged="Point_Changed" AutomationProperties.Name="Coordinates"/>
+              <TextBlock x:Name="PointHint" Text="Latitude, longitude" Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource Quiet}" IsHitTestVisible="False"/>
+            </Grid>
+          </DockPanel>
+          <DockPanel Grid.Row="1" LastChildFill="False" Margin="0,2">
+            <Button x:Name="CopyButton" Style="{StaticResource Small}" Content="Copy from photo" Click="Copy_Click" ToolTip="Put the location of the selected photo in the box above, to use for others"/>
+            <Button Style="{StaticResource Small}" Content="Map center" Click="Center_Click" ToolTip="Put the middle of the map in the box above"/>
+            <Button x:Name="SuggestButton" Style="{StaticResource Small}" Content="Suggest by time" Click="Suggest_Click" ToolTip="For the selected photos without a location: use the photo taken closest in time, from this map or the folder it covers"/>
+            <TextBlock Text="within" VerticalAlignment="Center" Margin="5,0,3,0"/>
+            <TextBox x:Name="LimitBox" Text="30" Width="42" AutomationProperties.Name="Minutes"/>
+            <TextBlock Text="min" VerticalAlignment="Center" Margin="3,0"/>
+            <Button DockPanel.Dock="Right" x:Name="PreviewButton" Style="{StaticResource Primary}" Content="Preview…" Padding="8,3" Margin="1" Click="Preview_Click"/>
+            <Button DockPanel.Dock="Right" x:Name="ClearButton" Style="{StaticResource Small}" Content="Clear" Click="Clear_Click" ToolTip="Forget the planned locations"/>
+          </DockPanel>
+          <ListView Grid.Row="2" x:Name="PlanList" KeyDown="PlanList_KeyDown" AutomationProperties.Name="Planned locations" ToolTip="Nothing changes until you preview and confirm. Press Del to take a photo off this list.">
+            <ListView.View><GridView><GridViewColumn Header="File" Width="150" DisplayMemberBinding="{Binding File.Name}"/><GridViewColumn Header="New location" Width="250" DisplayMemberBinding="{Binding Where}"/><GridViewColumn Header="From" Width="250" DisplayMemberBinding="{Binding Why}"/></GridView></ListView.View>
+          </ListView>
+          <TextBlock Grid.Row="2" x:Name="SetHelp" Margin="8,34,8,0" IsHitTestVisible="False" TextWrapping="Wrap" Foreground="{StaticResource Quiet}" Text="Click the map to place the selected photos, drag photos onto the map, or drag a pin. Nothing changes until you preview and confirm."/>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

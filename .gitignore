@@ -1,0 +1,14 @@
+# Made by the compiler and the scripts
+/artifacts/
+bin/
+obj/
+
+# Downloaded by scripts\get-tools.ps1
+/tools/
+
+# Personal settings of editors and tools
+.vs/
+.vscode/
+.idea/
+*.user
+.claude/settings.local.json

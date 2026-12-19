@@ -1,0 +1,4 @@
+<Project>
+  <!-- WPF projects leave System.IO out of the namespaces that are available everywhere. Here rather than in the .props file, so that it comes after that. -->
+  <ItemGroup><Using Include="System.IO" /></ItemGroup>
+</Project>
