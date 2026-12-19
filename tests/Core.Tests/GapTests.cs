@@ -430,7 +430,7 @@ public sealed class GapTests(ITestOutputHelper log) : Fixture
     }
 
     /// <summary>Windows already turns these upright, so the size is given as seen and nothing is left to turn.</summary>
-    [Fact]
+    [HeicFact]
     public void SidewaysHeic_IsTurnedOnlyOnce()
     {
         var f = Put(@"lib\a.heic", Path.Combine(AppContext.BaseDirectory, "Data", "sideways.heic"));
@@ -445,7 +445,8 @@ public sealed class GapTests(ITestOutputHelper log) : Fixture
     {
         var f = Put(@"lib\a.heic", Heic);
         var r = Info(f);
-        Assert.True(r.Width > 0 && r.Error is null, r.Error);
+        Assert.Null(r.Error);
+        if (!HeicFactAttribute.NoHeicSupport) Assert.True(r.Width > 0);
         var (sha, picture) = (Hashing.Sha256(f), Hashing.ImageData(f));
         Assert.NotNull(picture);
         Assert.Equal(64, Tools.ExifTool.DataHash(f)?.Length);

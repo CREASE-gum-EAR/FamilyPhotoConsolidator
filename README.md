@@ -19,7 +19,7 @@ A Windows dual-pane file manager for merging scattered photo and video collectio
 2. Unpack it anywhere, including a USB drive.
 3. Run `FamilyPhotoConsolidator.exe`. The illustrated guide is in the same folder.
 
-It needs 64-bit Windows and nothing else. The app is not code-signed, so Windows may warn the first time. To remove it, delete the folder and `%LOCALAPPDATA%\FamilyPhotoConsolidator`.
+It needs 64-bit Windows. To see HEIC photos (from iPhones, for example), Windows also needs its HEIF and HEVC extensions from the Microsoft Store; without them the files can still be copied, moved and tagged, but have no picture or dimensions. The app is not code-signed, so Windows may warn the first time. To remove it, delete the folder and `%LOCALAPPDATA%\FamilyPhotoConsolidator`.
 
 This is a personal project, shared as it is. Keep a backup of photos you care about.
 
