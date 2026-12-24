@@ -45,7 +45,7 @@ These override convenience, speed and any other section of this document.
 5. **A move between drives removes the original only after its copy is verified.**
 6. **Deletions can be recovered.** Deleted files go to the Recycle Bin. Where there is none, as on most network drives, they go to a holding folder on the same drive named `_Deleted by Photo Consolidator`, keeping their original folder structure. Wherever this document says Recycle Bin, this applies.
     - The dry run says which of the two will be used.
-    - The holding folder is left out of collections, duplicate checks and scans. The app never empties it by itself; the user can empty it from the Advanced menu, with a warning that this is permanent.
+    - The holding folder is left out of collections, duplicate checks and scans. The app never empties it by itself; the user can empty it with Clear Undo or from the Advanced menu, with a warning that this is permanent.
     - If neither is possible, block the deletion and explain why.
 7. **Protected folders are never changed.** The user can mark any folder Protected, which includes its subfolders: files can be copied out, but moving, renaming, deleting or writing there is blocked. Folders are never marked Protected automatically.
 8. **Only byte-identical files are called exact duplicates.** Copies whose tags differ, compressed copies and possible matches are each labeled as such. None of them is ever deleted unless the user decides so.
@@ -61,7 +61,7 @@ These override convenience, speed and any other section of this document.
 
 ```
 +--------------------------------------------------------------------------+
-| Copy Move Sort Rename Duplicates Delete | Tags Date Map | Advanced v | Undo |
+| Copy Move Sort Rename Duplicates Delete | Tags Date Map | Advanced v | Undo | Clear Undo (3.7 GB) |
 +--------------------------------------------------------------------------+
 | Copying to P:\Photos  [#####-----] 112 of 214    | 2 collections, 128,927 files |
 +--------------------------------------------------------------------------+
@@ -179,7 +179,15 @@ Choices that alter a file already in the collection (overwrite, replace, add mis
 
 ### Undo
 
-Every operation is logged and can be undone, newest first. Undo is itself an operation, with a dry run that shows anything that can no longer be restored.
+Every operation is logged and can be undone, newest first. Undo is itself an operation, with a dry run that shows anything that can no longer be restored. An operation with nothing left to restore does not block older ones: it is passed over, and the dry run names it.
+
+**Clear Undo** (decided by the user) is a toolbar button that shows the total size of all undo locations: the saved previous versions of edited files in the app's saved state, and the holding folder of each drive or share. The size is measured again at startup, after every operation and after clearing.
+
+- Clicking it lists each location with its path, number of files, size and a checkbox. None is ticked beforehand. Locations on drives that are not connected are named but not counted.
+- **Clear** asks "Are you sure?", naming what was ticked, with No as the default. Only the files that were listed are removed, permanently.
+- It is not available while an interrupted operation is waiting for a decision, and a location in a Protected folder cannot be cleared.
+- The Recycle Bin belongs to Windows: it is neither counted nor cleared.
+- Nothing is ever cleared automatically.
 
 ## Operations
 
@@ -610,6 +618,7 @@ Run only against generated or copied fixtures, **never the user's real photos**.
 - Only Check this collection for duplicates makes visual fingerprints of a collection. The automatic check opens only files the catalog does not know yet, and listing files does not open them.
 - Duplicate checks never change a photo file or download an online-only one.
 - Deleting on a drive without a Recycle Bin puts the file in the holding folder, and undo restores it.
+- Clear Undo removes only the files listed in the ticked locations, never a photo in a user folder, and older operations can still be undone afterwards.
 - A photo with an approximate date is never sorted into a month or day that was not entered.
 - The app runs from a read-only folder on a clean Windows PC without .NET installed, as a standard user, and writes state only to its AppData folder.
 - After moving the app folder elsewhere on the same PC, it reopens with the same state.

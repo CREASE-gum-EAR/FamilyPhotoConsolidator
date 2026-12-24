@@ -396,8 +396,29 @@ public sealed class Executor(Catalog catalog, ITrash trash)
     // ---- undo ----
 
     /// <summary>The newest operation that has not been undone, or null.</summary>
-    public Catalog.OperationEntry? NextToUndo() =>
-        catalog.Operations().FirstOrDefault(o => o.Undoes is null && o.Status is "done" or "stopped" or "cancelled" && o.Undoes is null);
+    public Catalog.OperationEntry? NextToUndo() => ToUndo().FirstOrDefault();
+
+    IEnumerable<Catalog.OperationEntry> ToUndo() => catalog.Operations().Where(o => o.Undoes is null && o.Status is "done" or "stopped" or "cancelled" && o.Undoes is null);
+
+    /// <summary>
+    /// The dry run for the newest operation that can still be undone. One with nothing left to restore, for example because
+    /// its undo data was cleared, must not block the older ones; the dry run names those that were passed over.
+    /// </summary>
+    public OperationPlan? PlanNextUndo(FolderRules rules)
+    {
+        OperationPlan? newest = null;
+        var passed = new List<string>();
+        foreach (var o in ToUndo())
+        {
+            var plan = PlanUndo(o, rules);
+            newest ??= plan;
+            if (plan.Steps.Count == 0) { passed.Add($"\"{o.Title}\" of {o.Started:g}"); continue; }
+            if (passed.Count == 0) return plan;
+            plan.Notes.Insert(0, $"{passed.Count} newer operation(s) can no longer be undone and were passed over: {string.Join(", ", passed.Take(3))}{(passed.Count > 3 ? " and others" : "")}.");
+            return plan.Recalculate();
+        }
+        return newest;
+    }
 
     /// <summary>Builds a dry run that reverses an operation. Like everything else, it needs confirming.</summary>
     public OperationPlan PlanUndo(Catalog.OperationEntry entry, FolderRules rules)
@@ -456,7 +477,7 @@ public sealed class Executor(Catalog catalog, ITrash trash)
         var ordered = steps.Where(s => s.Kind == StepKind.CreateFolder).OrderBy(s => s.Source.Length)
             .Concat(steps.Where(s => s.Kind is not (StepKind.CreateFolder or StepKind.RemoveFolder)))
             .Concat(steps.Where(s => s.Kind == StepKind.RemoveFolder).OrderByDescending(s => s.Source.Length)).ToList();
-        if (lost > 0) notes.Add($"{lost} change(s) can no longer be undone, because the file was changed, moved, protected or emptied from the Recycle Bin.");
+        if (lost > 0) notes.Add($"{lost} change(s) can no longer be undone, because the file was changed, moved or protected, or because its undo data was cleared or the Recycle Bin emptied.");
         return new OperationPlan
         {
             Kind = OperationKind.Undo, Title = "Undo: " + entry.Title, Verb = "Undo", Rules = rules,

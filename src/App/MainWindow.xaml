@@ -7,7 +7,7 @@
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="34"/><RowDefinition/></Grid.RowDefinitions>
     <ToolBarTray IsLocked="True" Background="Transparent" Visibility="Collapsed"/>
-    <StackPanel Orientation="Horizontal" Margin="6,6,6,2">
+    <WrapPanel Margin="6,6,6,2">
       <Button x:Name="CopyB" Content="Copy" MinWidth="74" Click="Copy_Click" ToolTip="Copy the selection to the other pane (F5)"/>
       <Button x:Name="MoveB" Content="Move" MinWidth="74" Click="Move_Click" ToolTip="Move the selection to the other pane (F6)"/>
       <Button x:Name="SortB" Content="Sort…" Click="Sort_Click" ToolTip="Distribute the selection into folders by date, camera and more"/>
@@ -22,9 +22,16 @@
       <Border Width="1" Background="{StaticResource Line}" Margin="6,4"/>
       <Button Content="Advanced ▾" Click="Advanced_Click"/>
       <Button x:Name="UndoB" Content="Undo…" Click="Undo_Click" ToolTip="Undo the latest operation, after a dry run (Ctrl+Z)"/>
+      <Button x:Name="ClearUndoB" Click="ClearUndo_Click" AutomationProperties.Name="Clear Undo" ToolTip="Shows how much space is used to keep operations undoable. Click to choose what to clear">
+        <Grid>
+          <!-- The hidden text keeps the button equally wide whatever the size, so the toolbar never shifts. -->
+          <TextBlock Text="Clear Undo (1000.0 MB)" Visibility="Hidden"/>
+          <TextBlock x:Name="UndoSize" Text="Clear Undo" HorizontalAlignment="Center"/>
+        </Grid>
+      </Button>
       <Button Content="⇄ Swap" Click="Swap_Click" ToolTip="Exchange the folders in the two panes"/>
       <Button Content="Settings" Click="Settings_Click"/>
-    </StackPanel>
+    </WrapPanel>
 
     <Border x:Name="StatusBar" Grid.Row="1" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,1">
       <Grid Margin="8,0">

@@ -186,6 +186,10 @@ dialog .frame { cursor:zoom-out; width:min(1600px,96vw); max-width:none !importa
 <p><span class="n">1</span> Because undoing this copy would remove files that are now in a collection, the <b>second warning</b> appears. Tick <i>I understand. Allow this for this operation only</i> to go ahead. <span class="n">2</span> Then confirm.</p>
 <div class="tip">The second warning appears whenever an operation would move, rename, delete, overwrite or edit something already in a collection. Copying or moving new files in never needs it. It covers only that one operation.</div>
 
+<h3>Clear Undo</h3>
+<p>To make Undo possible, the app keeps the previous versions of files whose tags, date or location you changed, and files deleted on drives without a Recycle Bin. <span class="ui">Clear Undo</span> shows how much space that takes. Click it to see each place with its size, tick the ones you want to empty, click <b>Clear</b>, and answer <b>Are you sure?</b></p>
+<div class="tip">This is permanent: those changes can then no longer be undone, and those deleted files are gone. The photos in your folders are not touched.</div>
+
 <h2 id="duplicates">Find duplicates</h2>
 <p><span class="ui">Duplicates…</span> checks any folder on demand. It only reports; it changes nothing.</p>
 <!--shot:dups-ask|Choose where to look.-->
@@ -302,7 +306,7 @@ dialog .frame { cursor:zoom-out; width:min(1600px,96vw); max-width:none !importa
 <h2 id="delete">Delete</h2>
 <!--shot:delete-preview|Deleting one photo: it goes to the Recycle Bin.-->
 <p>Select the files and click <span class="ui">Delete</span>. <span class="n">1</span> The pane strikes them through. <span class="n">2</span> The summary says where they go. <span class="n">3</span> Confirm.</p>
-<p>Deleted files always go to the <b>Recycle Bin</b>, so Undo can bring them back. Drives without one, such as most network drives and memory cards, get a folder named <code>_Deleted by Photo Consolidator</code> at their top level instead. To free that space for good, use <b>Advanced ▾ › Empty holding folder…</b>.</p>
+<p>Deleted files always go to the <b>Recycle Bin</b>, so Undo can bring them back. Drives without one, such as most network drives and memory cards, get a folder named <code>_Deleted by Photo Consolidator</code> at their top level instead. To free that space for good, use <a href="#undo">Clear Undo</a>.</p>
 
 <h2 id="map">The map</h2>
 <p>Select photos, then <span class="ui">Map ▾</span> › <b>Show on map</b>, <b>Find GPS outliers</b> or <b>Set location</b>. The map opens over the other pane; your photos stay visible beside it.</p>

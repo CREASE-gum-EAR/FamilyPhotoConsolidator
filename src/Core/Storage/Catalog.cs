@@ -219,6 +219,11 @@ public sealed class Catalog : IDisposable
             Status = Enum.Parse<StepStatus>(r.GetString(7), true), Detail = Str(r, 8), TrashPath = Str(r, 9), Payload = Str(r, 10)
         }, ("$o", op));
 
+    /// <summary>The holding folders that files were ever deleted into, also on drives and shares that are not connected now.</summary>
+    public List<string> HoldingFolders() =>
+        Query("SELECT DISTINCT trash FROM step WHERE instr(trash, $h) > 0", r => r.GetString(0), ("$h", "\\" + PathRules.HoldingFolderName + "\\"))
+            .Select(Trash.HoldingRoot).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
     public List<string> KeywordsInUse() => Query("SELECT DISTINCT j.value FROM file, json_each(file.info, '$.Keywords') j ORDER BY 1 COLLATE NOCASE LIMIT 500", r => r.GetString(0));
 
     // ---- upgraded videos waiting for a decision ----

@@ -56,6 +56,7 @@ public partial class MainWindow : Window
         SetActive(LeftPane);
         Idle();
         ListCollections();
+        RefreshUndoSize();
         Task.Run(Places.Load).ContinueWith(_ => Dispatcher.BeginInvoke(() => { foreach (var r in LeftPane.Rows.Concat(RightPane.Rows)) r.Changed(nameof(Row.GpsText)); }));
         Dispatcher.BeginInvoke(OfferInterrupted, DispatcherPriority.Loaded);
     }
@@ -146,7 +147,7 @@ public partial class MainWindow : Window
         foreach (var b in new[] { CopyB, MoveB, SortB, RenameB, DeleteB, TagsB, DateB }) b.IsEnabled = some;
         FindB.IsEnabled = MapB.IsEnabled = free;
         FolderB.IsEnabled = free && !_active.ShowsList;
-        UndoB.IsEnabled = free;
+        UndoB.IsEnabled = ClearUndoB.IsEnabled = free;
         bool right = _active == LeftPane;
         CopyB.Content = right ? "Copy →" : "← Copy";
         MoveB.Content = right ? "Move →" : "← Move";
@@ -383,10 +384,44 @@ public partial class MainWindow : Window
     async void Undo_Click(object s, RoutedEventArgs e)
     {
         var rules = Rules;
-        var last = _executor.NextToUndo();
-        if (last is null) { Say("There is nothing to undo."); return; }
-        var plan = await Work("Working out the dry run", (_, _) => _executor.PlanUndo(last, rules));
+        if (_executor.NextToUndo() is null) { Say("There is nothing to undo."); return; }
+        var plan = await Work("Working out the dry run", (_, _) => _executor.PlanNextUndo(rules)!);
         ShowPlan(plan, _active);
+    }
+
+    bool _measuringUndo, _measureUndoAgain;
+
+    /// <summary>Shows on the Clear Undo button how much is kept for Undo. Measured in the background, since a drive may be slow to answer.</summary>
+    public async void RefreshUndoSize()
+    {
+        if (_measuringUndo) { _measureUndoAgain = true; return; }
+        _measuringUndo = true;
+        do
+        {
+            _measureUndoAgain = false;
+            try { UndoSize.Text = $"Clear Undo ({Row.FormatSize(await Task.Run(() => UndoStore.Find(_catalog).Size))})"; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { UndoSize.Text = "Clear Undo"; }
+        } while (_measureUndoAgain);
+        _measuringUndo = false;
+    }
+
+    async void ClearUndo_Click(object s, RoutedEventArgs e)
+    {
+        // Carrying on with an interrupted operation needs its undo data, so that is decided first.
+        if (_executor.Interrupted().Count > 0) { OfferInterrupted(); Say("Decide about the interrupted operation first. Then the undo data can be cleared."); return; }
+        var all = await Work("Measuring the undo data", (_, ct) => UndoStore.Find(_catalog, ct));
+        if (all is null) return;
+        Forms.ClearUndo(_overlay, all, Rules, async chosen =>
+        {
+            IsChanging = true;
+            var r = await Work("Clearing undo data", (p, ct) => UndoStore.Clear(chosen, p, ct));
+            IsChanging = false;
+            LeftPane.Reload();
+            RightPane.Reload();
+            RefreshUndoSize();
+            if (r is null) return;
+            Say($"{(r.Cancelled ? "Stopped early. " : "")}{Row.FormatSize(r.Bytes)} of undo data cleared, {r.Files:N0} file(s)." + (r.Failed > 0 ? $" {r.Failed:N0} could not be removed: {r.Problem}" : ""));
+        });
     }
 
     // ---- dry run and execution ----
@@ -450,6 +485,7 @@ public partial class MainWindow : Window
         IsChanging = false;
         LeftPane.Reload();
         RightPane.Reload();
+        RefreshUndoSize();
         // Only the folders this operation changed are read again, each without its subfolders.
         ListFolders(result?.Steps.Where(s => s.Status == StepStatus.Done).SelectMany(s => s.Kind is StepKind.CreateFolder or StepKind.RemoveFolder
             ? new[] { s.Source, Path.GetDirectoryName(s.Source) }

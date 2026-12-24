@@ -30,7 +30,7 @@ On 2026-12-11: ExifTool 13.68 and FFmpeg 9.1 are bundled with the app; it now ru
 - **Old time zones:** the app bundles the full history of daylight saving rules (NodaTime), so a photo from 1980 gets the offset that applied on its own day. Windows alone would have used recent rules. Windows' "W. Europe" zone means Berlin; pick the zone of the right country for old dates.
 - **Old QuickTime movies** (around 2000, such as Sorenson Video with IMA sound) can store their header compressed, which no tag writer can change. The dry run now spots these and offers a new MOV with the same streams, as for AVI. Tested on a copy of a movie from 2001: every frame and all the sound were identical, and the location was stored.
 - **Subtitle or date-display tracks** in camcorder videos cannot go into MP4 or MOV. The dry run says when one would be left out; the original still has it.
-- **Undo information** for tag edits is kept in the app's saved-state folder. It is small, but for videos whose layout changes it can be as large as the video.
+- **Undo information** for tag edits is kept in the app's saved-state folder. It is small, but for videos whose layout changes it can be as large as the video. It is kept until you clear it with Clear Undo.
 
 ## Missing or different from the spec, in milestones 1 to 4
 

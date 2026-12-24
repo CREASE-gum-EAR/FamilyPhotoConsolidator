@@ -4,7 +4,9 @@ What changed in each version, newest first.
 
 ## Unreleased
 
-Nothing yet.
+- **Clear Undo**, a new toolbar button, shows how much space is used to keep operations undoable. It lists each place with its size, so you can tick which to clear.
+- Undo now passes over operations that can no longer be undone, and says so, instead of stopping at them.
+- The toolbar continues on a second row when the window is too narrow for it.
 
 ## 2026.12.19
 

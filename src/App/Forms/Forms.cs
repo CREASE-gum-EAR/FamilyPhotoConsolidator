@@ -218,11 +218,59 @@ static class Forms
             o.Finish();
             try { Directory.Delete(root, true); main.Say("Holding folder emptied."); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { main.Say("Not everything could be removed: " + e.Message); }
+            main.RefreshUndoSize();
         }, true, false);
         sure.Checked += (_, _) => go.IsEnabled = true;
         sure.Unchecked += (_, _) => go.IsEnabled = false;
         o.Present("Empty holding folder", new StackPanel { Children = { MainWindow.Text($"{root}\n\nholds {files.Length} deleted file(s), {Row.FormatSize(files.Sum(f => f.Length))}. Emptying it removes them permanently. Operations that deleted them can then no longer be undone."), sure } }, null,
             OverlayWindow.Button("Cancel", o.Finish), go);
+    }
+
+    /// <summary>Lists every undo location with its size. Nothing is ticked beforehand, and clearing asks once more, because it is permanent.</summary>
+    public static void ClearUndo(OverlayWindow o, UndoLocations all, FolderRules rules, Action<List<UndoLocation>> clear)
+    {
+        static string Name(UndoLocation l) => l.IsHolding ? $"Files deleted from {Path.GetPathRoot(l.Folder)}" : "Previous versions of files whose tags, date or location you changed";
+        var p = new StackPanel();
+        if (all.Found.Count == 0) p.Children.Add(MainWindow.Text("There is no undo data to clear."));
+        else p.Children.Add(MainWindow.Text("These places hold what Undo needs. Clearing one frees its space for good, and those changes can then no longer be undone. The photos and videos in your folders stay as they are."));
+        var boxes = new List<(CheckBox Box, UndoLocation Location)>();
+        var sum = MainWindow.Text("");
+        var go = OverlayWindow.Button("Clear", () =>
+        {
+            var chosen = boxes.Where(b => b.Box.IsChecked == true).Select(b => b.Location).ToList();
+            var list = string.Join("\n\n", chosen.Select(l => $"{Name(l)}\n{l.Folder}\n{Row.FormatSize(l.Size)}, {l.Files.Count:N0} file(s)"));
+            var warning = chosen.Any(l => l.IsHolding) ? "The deleted files are then gone for good, and the changes can no longer be undone." : "These changes can then no longer be undone. Your photos and videos stay as they are.";
+            if (MessageBox.Show(o, $"Are you sure?\n\n{list}\n\n{warning}", "Clear Undo", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            o.Finish();
+            clear(chosen);
+        }, true, false);
+        void Update()
+        {
+            var chosen = boxes.Where(b => b.Box.IsChecked == true).Select(b => b.Location).ToList();
+            go.IsEnabled = chosen.Count > 0;
+            sum.Text = $"Selected: {Row.FormatSize(chosen.Sum(l => l.Size))} of {Row.FormatSize(all.Size)}";
+        }
+        foreach (var l in all.Found)
+        {
+            bool isProtected = rules.IsProtected(l.Folder);
+            var size = new TextBlock { Text = Row.FormatSize(l.Size), FontWeight = FontWeights.SemiBold, Margin = new(16, 0, 0, 0) };
+            var about = new StackPanel { Children = { new TextBlock { Text = Name(l), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = l.Folder, TextWrapping = TextWrapping.Wrap }, new TextBlock { Text = $"{l.Files.Count:N0} file(s)" + (isProtected ? ". In a Protected folder, so it cannot be cleared" : ""), Opacity = 0.7 } } };
+            var box = new CheckBox { Content = about, IsEnabled = !isProtected };
+            System.Windows.Automation.AutomationProperties.SetName(box, $"{Name(l)}, {l.Folder}, {Row.FormatSize(l.Size)}");
+            box.Checked += (_, _) => Update();
+            box.Unchecked += (_, _) => Update();
+            boxes.Add((box, l));
+            var row = new DockPanel { Margin = new(0, 10, 0, 0) };
+            DockPanel.SetDock(size, Dock.Right);
+            row.Children.Add(size);
+            row.Children.Add(box);
+            p.Children.Add(row);
+        }
+        if (all.Found.Count > 0) { sum.Margin = new(0, 14, 0, 8); p.Children.Add(sum); }
+        if (all.Offline.Count > 0) p.Children.Add(MainWindow.Text("Not connected now, so not counted: " + string.Join(", ", all.Offline)));
+        p.Children.Add(MainWindow.Text("Files in the Windows Recycle Bin are not counted here. Empty it in Windows."));
+        Update();
+        o.Present("Clear Undo", new ScrollViewer { Content = p, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, null, OverlayWindow.Button("Cancel", o.Finish), go);
     }
 
     /// <summary>The version shown in Settings, from the project file.</summary>
